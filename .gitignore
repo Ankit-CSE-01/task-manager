@@ -1,0 +1,13 @@
+target/
+.idea/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+*.tmp
+compile_output.txt
+mvn_check.txt
+test_output.txt
+test_output_v2.txt
+/out/
