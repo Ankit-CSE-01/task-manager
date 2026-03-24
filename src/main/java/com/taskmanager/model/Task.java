@@ -67,8 +67,14 @@ public class Task implements Comparable<Task> {
     /** Estimated work effort in hours. Must be non-negative. */
     private int estimatedHours;
 
+    /** Actual work effort spent in hours. May be null if not yet finished. */
+    private Integer actualHours;
+
     /** Timestamp of when this task was first created. Immutable after construction. */
     private final LocalDateTime createdAt;
+
+    /** Timestamp of when this task was moved to COMPLETED status. */
+    private LocalDateTime completedAt;
 
     // -----------------------------------------------------------------------
     // Private Constructor (Builder-only)
@@ -88,7 +94,9 @@ public class Task implements Comparable<Task> {
         this.deadline       = builder.deadline;
         this.tags           = new HashSet<>(builder.tags);
         this.estimatedHours = builder.estimatedHours;
+        this.actualHours    = builder.actualHours;
         this.createdAt      = builder.createdAt;
+        this.completedAt    = builder.completedAt;
     }
 
     // -----------------------------------------------------------------------
@@ -152,11 +160,25 @@ public class Task implements Comparable<Task> {
     public int getEstimatedHours() { return estimatedHours; }
 
     /**
+     * Returns the actual hours spent on the task.
+     *
+     * @return hours spent, or {@code null} if not recorded
+     */
+    public Integer getActualHours() { return actualHours; }
+
+    /**
      * Returns the timestamp at which this task was created.
      *
      * @return non-null creation timestamp (immutable)
      */
     public LocalDateTime getCreatedAt() { return createdAt; }
+
+    /**
+     * Returns the timestamp when the task was completed.
+     *
+     * @return completion timestamp, or {@code null} if not completed
+     */
+    public LocalDateTime getCompletedAt() { return completedAt; }
 
     // -----------------------------------------------------------------------
     // Setters with Validation
@@ -220,6 +242,9 @@ public class Task implements Comparable<Task> {
                     "Cannot reopen a completed task (id=" + id + ").");
         }
         this.status = status;
+        if (status == Status.COMPLETED && this.completedAt == null) {
+            this.completedAt = LocalDateTime.now();
+        }
     }
 
     /**
@@ -288,6 +313,27 @@ public class Task implements Comparable<Task> {
                     "Estimated hours must be non-negative, but received: " + estimatedHours);
         }
         this.estimatedHours = estimatedHours;
+    }
+
+    /**
+     * Updates the actual hours spent.
+     *
+     * @param actualHours non-negative hours
+     */
+    public void setActualHours(Integer actualHours) {
+        if (actualHours != null && actualHours < 0) {
+            throw new IllegalArgumentException("Actual hours must be >= 0.");
+        }
+        this.actualHours = actualHours;
+    }
+
+    /**
+     * Directly updates the completion timestamp.
+     *
+     * @param completedAt completion date
+     */
+    public void setCompletedAt(LocalDateTime completedAt) {
+        this.completedAt = completedAt;
     }
 
     // -----------------------------------------------------------------------
@@ -430,7 +476,9 @@ public class Task implements Comparable<Task> {
         private LocalDateTime deadline   = null;
         private Set<String> tags         = new HashSet<>();
         private int estimatedHours       = 0;
+        private Integer actualHours      = null;
         private LocalDateTime createdAt  = LocalDateTime.now();
+        private LocalDateTime completedAt = null;
 
         /**
          * Creates a new {@code Builder} with the required task name.
@@ -560,6 +608,13 @@ public class Task implements Comparable<Task> {
             return this;
         }
 
+        public Builder actualHours(Integer hours) {
+            if (hours != null && hours < 0)
+                throw new IllegalArgumentException("Actual hours must be >= 0.");
+            this.actualHours = hours;
+            return this;
+        }
+
         /**
          * Overrides the creation timestamp (used when restoring from storage).
          *
@@ -571,6 +626,11 @@ public class Task implements Comparable<Task> {
             if (createdAt == null)
                 throw new IllegalArgumentException("createdAt must not be null.");
             this.createdAt = createdAt;
+            return this;
+        }
+
+        public Builder completedAt(LocalDateTime completedAt) {
+            this.completedAt = completedAt;
             return this;
         }
 

@@ -1,0 +1,90 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< com.taskmanager:smart-task-manager >-----------------
+[INFO] Building Smart Task Manager 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ smart-task-manager ---
+[INFO] skip non existing resourceDirectory C:\Users\73ank\Desktop\dsaproject\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ smart-task-manager ---
+[INFO] Recompiling the module because of added or removed source files.
+[INFO] Compiling 17 source files with javac [debug target 17] to target\classes
+[WARNING] location of system modules is not set in conjunction with -source 17
+  not setting the location of system modules may lead to class files that cannot run on JDK 17
+    --release 17 is recommended instead of -source 17 -target 17 because it sets the location of system modules automatically
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ smart-task-manager ---
+[INFO] skip non existing resourceDirectory C:\Users\73ank\Desktop\dsaproject\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ smart-task-manager ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 10 source files with javac [debug target 17] to target\test-classes
+[WARNING] location of system modules is not set in conjunction with -source 17
+  not setting the location of system modules may lead to class files that cannot run on JDK 17
+    --release 17 is recommended instead of -source 17 -target 17 because it sets the location of system modules automatically
+[INFO] 
+[INFO] --- surefire:3.1.2:test (default-test) @ smart-task-manager ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.taskmanager.AnalyticsEngineTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.127 s -- in com.taskmanager.AnalyticsEngineTest
+[INFO] Running com.taskmanager.DependencyGraphTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in com.taskmanager.DependencyGraphTest
+[INFO] Running com.taskmanager.PriorityQueueManagerTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.taskmanager.PriorityQueueManagerTest
+[INFO] Running com.taskmanager.SchedulerTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in com.taskmanager.SchedulerTest
+[INFO] Running com.taskmanager.SearchPerformanceTest
+Fuzzy search (dist=1) for 'datbase' took 1.498 ms.
+Search for 'searchable' returned 5000 matches in 11.9371 ms.
+Approximate memory usage for 10,000 indexed tasks: 3 MB.
+Inserted 10,000 tasks in 774 ms.
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.417 s -- in com.taskmanager.SearchPerformanceTest
+[INFO] Running com.taskmanager.TagIndexTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.taskmanager.TagIndexTest
+[INFO] Running com.taskmanager.TaskManagerTest
+[INFO] Running com.taskmanager.TaskManagerTest$RemoveTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.taskmanager.TaskManagerTest$RemoveTests
+[INFO] Running com.taskmanager.TaskManagerTest$FilterTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.taskmanager.TaskManagerTest$FilterTests
+[INFO] Running com.taskmanager.TaskManagerTest$StatusTransitionTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.taskmanager.TaskManagerTest$StatusTransitionTests
+[INFO] Running com.taskmanager.TaskManagerTest$RetrievalTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.taskmanager.TaskManagerTest$RetrievalTests
+[INFO] Running com.taskmanager.TaskManagerTest$AddTaskTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.taskmanager.TaskManagerTest$AddTaskTests
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in com.taskmanager.TaskManagerTest
+[INFO] Running com.taskmanager.TaskSearchEngineTest
+[INFO] Running com.taskmanager.TaskSearchEngineTest$ByTagTests
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.taskmanager.TaskSearchEngineTest$ByTagTests
+[INFO] Running com.taskmanager.TaskSearchEngineTest$ByNameTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.taskmanager.TaskSearchEngineTest$ByNameTests
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in com.taskmanager.TaskSearchEngineTest
+[INFO] Running com.taskmanager.TaskTest
+[INFO] Running com.taskmanager.TaskTest$ComparableTests
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.taskmanager.TaskTest$ComparableTests
+[INFO] Running com.taskmanager.TaskTest$EqualityTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.taskmanager.TaskTest$EqualityTests
+[INFO] Running com.taskmanager.TaskTest$SetterValidationTests
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.taskmanager.TaskTest$SetterValidationTests
+[INFO] Running com.taskmanager.TaskTest$BuilderTests
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.taskmanager.TaskTest$BuilderTests
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.098 s -- in com.taskmanager.TaskTest
+[INFO] Running com.taskmanager.TrieTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.taskmanager.TrieTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 107, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.160 s
+[INFO] Finished at: 2026-03-25T00:52:34+05:30
+[INFO] ------------------------------------------------------------------------
