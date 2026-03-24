@@ -1,324 +1,313 @@
 package com.taskmanager.ui;
 
-import com.taskmanager.analytics.TaskAnalytics;
+import com.taskmanager.analytics.AnalyticsEngine;
+import com.taskmanager.core.DependencyGraph;
+import com.taskmanager.core.Schedule;
+import com.taskmanager.core.Scheduler;
 import com.taskmanager.core.TaskManager;
 import com.taskmanager.model.Priority;
+import com.taskmanager.model.Status;
 import com.taskmanager.model.Task;
-import com.taskmanager.search.TaskSearchEngine;
-import com.taskmanager.storage.TaskStorage;
+import com.taskmanager.search.SearchService;
+import com.taskmanager.storage.FilePersistence;
 
 import java.io.IOException;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.*;
+import java.util.logging.FileHandler;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import java.util.logging.SimpleFormatter;
 
 /**
- * Interactive command-line interface for the Smart Task Manager.
- *
- * <p>Provides a text menu for creating, viewing, searching, updating and
- * deleting tasks. Persistence is handled via {@link TaskStorage} and analytics
- * via {@link TaskAnalytics}.</p>
- *
- * <h2>Launching</h2>
- * <pre>{@code
- * java -jar smart-task-manager.jar
- * }</pre>
- *
- * @author Smart Task Manager
- * @version 1.0
+ * Advanced Console UI for the Smart Task Manager.
  */
 public class TaskManagerCLI {
 
-    private static final String DATA_FILE = "tasks.csv";
-    private static final DateTimeFormatter DT_FMT =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    // --- ANSI Colors ---
+    private static final String RESET = "\u001B[0m";
+    private static final String RED = "\u001B[31m";
+    private static final String GREEN = "\u001B[32m";
+    private static final String YELLOW = "\u001B[33m";
+    private static final String BLUE = "\u001B[34m";
+    private static final String CYAN = "\u001B[36m";
+    private static final String BOLD = "\u001B[1m";
 
-    private final TaskManager   manager   = new TaskManager();
-    private final TaskStorage   storage   = new TaskStorage(Paths.get(DATA_FILE));
-    private final TaskAnalytics analytics = new TaskAnalytics();
-    private final Scanner       scanner   = new Scanner(System.in);
+    private static final String DATA_FILE = "task_database.json";
+    private static final String GRAPH_FILE = "dependency_graph.json";
+    private static final DateTimeFormatter DT_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private static final Logger LOGGER = Logger.getLogger(TaskManagerCLI.class.getName());
 
-    // -----------------------------------------------------------------------
-    // Entry Point
-    // -----------------------------------------------------------------------
+    private final TaskManager manager = new TaskManager();
+    private final SearchService searchService = new SearchService();
+    private final FilePersistence persistence = new FilePersistence();
+    private final DependencyGraph dependencyGraph = new DependencyGraph();
+    private final Scanner scanner = new Scanner(System.in);
 
-    /**
-     * Application entry point.
-     *
-     * @param args command-line arguments (not used)
-     */
-    public static void main(String[] args) {
-        new TaskManagerCLI().run();
+    static {
+        try {
+            FileHandler fh = new FileHandler("app_log.txt", true);
+            fh.setFormatter(new SimpleFormatter());
+            LOGGER.addHandler(fh);
+        } catch (IOException e) {
+            System.err.println("Could not initialize logging: " + e.getMessage());
+        }
     }
 
-    /**
-     * Starts the main event loop of the CLI.
-     */
+    public static void main(String[] args) {
+        TaskManagerCLI cli = new TaskManagerCLI();
+        cli.handleArgs(args);
+        cli.run();
+    }
+
+    private void handleArgs(String[] args) {
+        for (int i = 0; i < args.length; i++) {
+            if (args[i].equals("--load") && i + 1 < args.length) {
+                // Custom load path logic
+                System.out.println("Loading custom data from: " + args[i+1]);
+            } else if (args[i].equals("--headless")) {
+                runHeadless();
+                System.exit(0);
+            }
+        }
+    }
+
     public void run() {
-        loadFromDisk();
+        loadData();
         printBanner();
-        boolean running = true;
-        while (running) {
+        while (true) {
             printMenu();
             String choice = scanner.nextLine().trim();
-            running = handleChoice(choice);
+            try {
+                if (!handleChoice(choice)) break;
+            } catch (Exception e) {
+                LOGGER.log(Level.SEVERE, "An error occurred in main loop", e);
+                System.out.println(RED + "  [!] Error: " + e.getMessage() + RESET);
+            }
         }
-        saveToDisk();
-        System.out.println("Goodbye!");
+        saveData();
     }
-
-    // -----------------------------------------------------------------------
-    // Menu Dispatch
-    // -----------------------------------------------------------------------
 
     private boolean handleChoice(String choice) {
         switch (choice) {
-            case "1"  -> createTask();
-            case "2"  -> listAllTasks();
-            case "3"  -> viewTask();
-            case "4"  -> startTask();
-            case "5"  -> completeTask();
-            case "6"  -> deleteTask();
-            case "7"  -> searchMenu();
-            case "8"  -> showAnalytics();
-            case "9"  -> saveToDisk();
-            case "0"  -> { return false; }
-            default   -> System.out.println("  [!] Invalid option, please try again.");
+            case "1" -> createTask();
+            case "2" -> listTasks();
+            case "3" -> setDependency();
+            case "4" -> viewExecutionPlan();
+            case "5" -> searchTasks();
+            case "6" -> runScheduler();
+            case "7" -> showAnalytics();
+            case "8" -> exportMenu();
+            case "0" -> { return false; }
+            default -> System.out.println(YELLOW + "  Invalid option." + RESET);
         }
         return true;
     }
 
     // -----------------------------------------------------------------------
-    // Actions
+    // CLI Actions
     // -----------------------------------------------------------------------
 
-    /** Guides the user through creating a new task. */
     private void createTask() {
-        System.out.println("\n--- Create New Task ---");
+        System.out.println(CYAN + "\n--- Add New Task ---" + RESET);
         String name = prompt("Name: ");
         String desc = prompt("Description: ");
         Priority priority = choosePriority();
         LocalDateTime deadline = chooseDeadline();
-        String tagsInput = prompt("Tags (comma-separated, or blank): ");
-        int hours = promptInt("Estimated hours: ");
+        int hours = promptInt("Estimated Hours: ");
 
-        Task.Builder builder = new Task.Builder(name)
+        Task task = new Task.Builder(name)
                 .description(desc)
                 .priority(priority)
-                .estimatedHours(hours);
-        if (deadline != null) builder.deadline(deadline);
-        for (String tag : tagsInput.split(",")) {
-            String t = tag.trim();
-            if (!t.isEmpty()) builder.tag(t);
-        }
-        Task task = manager.addTask(builder.build());
-        System.out.println("  [✓] Task created: " + task.getId());
+                .estimatedHours(hours)
+                .deadline(deadline)
+                .build();
+        
+        manager.addTask(task);
+        dependencyGraph.addTask(task);
+        searchService.indexTask(task);
+        System.out.println(GREEN + "  [✓] Task added successfully." + RESET);
     }
 
-    /** Lists all tasks with their key fields. */
-    private void listAllTasks() {
+    private void listTasks() {
         List<Task> tasks = manager.getAllTasks();
         if (tasks.isEmpty()) {
-            System.out.println("\n  No tasks found.");
+            System.out.println(YELLOW + "No tasks available." + RESET);
             return;
         }
-        System.out.println("\n--- All Tasks ---");
-        printTaskTable(tasks);
+        printTaskTable(tasks.stream().sorted().toList());
     }
 
-    /** Shows full details for a single task. */
-    private void viewTask() {
-        UUID id = promptUUID("Task UUID: ");
-        if (id == null) return;
-        manager.getTask(id).ifPresentOrElse(
-                t -> {
-                    System.out.println("\n--- Task Detail ---");
-                    System.out.println("  ID           : " + t.getId());
-                    System.out.println("  Name         : " + t.getName());
-                    System.out.println("  Description  : " + t.getDescription());
-                    System.out.println("  Priority     : " + t.getPriority().getDisplayName());
-                    System.out.println("  Status       : " + t.getStatus().getDisplayName());
-                    System.out.println("  Deadline     : " + (t.getDeadline() != null ? t.getDeadline().format(DT_FMT) : "none"));
-                    System.out.println("  Est. Hours   : " + t.getEstimatedHours());
-                    System.out.println("  Tags         : " + t.getTags());
-                    System.out.println("  Created At   : " + t.getCreatedAt().format(DT_FMT));
-                },
-                () -> System.out.println("  [!] Task not found.")
-        );
+    private void setDependency() {
+        System.out.println(CYAN + "\n--- Set Dependencies ---" + RESET);
+        UUID depId = promptUUID("Dependent Task ID (UUID): ");
+        UUID prId = promptUUID("Prerequisite Task ID (UUID): ");
+        
+        Optional<Task> dep = manager.getTask(depId);
+        Optional<Task> pr = manager.getTask(prId);
+        
+        if (dep.isPresent() && pr.isPresent()) {
+            if (dependencyGraph.addDependency(dep.get(), pr.get())) {
+                System.out.println(GREEN + "  Dependency established!" + RESET);
+            } else {
+                System.out.println(RED + "  Failed: Cycle detected or already exists." + RESET);
+            }
+        } else {
+            System.out.println(RED + "Tasks not found." + RESET);
+        }
     }
 
-    /** Marks a task as IN_PROGRESS. */
-    private void startTask() {
-        UUID id = promptUUID("Task UUID to start: ");
-        if (id == null) return;
+    private void viewExecutionPlan() {
+        System.out.println(CYAN + "\n--- Execution Order (Topological) ---" + RESET);
         try {
-            manager.startTask(id);
-            System.out.println("  [✓] Task marked as In Progress.");
-        } catch (Exception e) {
-            System.out.println("  [!] " + e.getMessage());
+            List<Task> order = dependencyGraph.getExecutionOrder();
+            for (int i = 0; i < order.size(); i++) {
+                System.out.printf("  %d. %s [%s]%n", i + 1, order.get(i).getName(), order.get(i).getId());
+            }
+        } catch (IllegalStateException e) {
+            System.out.println(RED + "Cannot calculate order: Cycle in graph." + RESET);
         }
     }
 
-    /** Marks a task as COMPLETED. */
-    private void completeTask() {
-        UUID id = promptUUID("Task UUID to complete: ");
-        if (id == null) return;
-        try {
-            manager.completeTask(id);
-            System.out.println("  [✓] Task marked as Completed.");
-        } catch (Exception e) {
-            System.out.println("  [!] " + e.getMessage());
+    private void searchTasks() {
+        String query = prompt("Search query (autocomplete enabled): ");
+        List<Task> results = searchService.search(query);
+        if (results.isEmpty()) {
+            System.out.println(YELLOW + "No matches found." + RESET);
+        } else {
+            printTaskTable(results);
         }
     }
 
-    /** Deletes a task by UUID. */
-    private void deleteTask() {
-        UUID id = promptUUID("Task UUID to delete: ");
-        if (id == null) return;
-        try {
-            manager.removeTask(id);
-            System.out.println("  [✓] Task deleted.");
-        } catch (Exception e) {
-            System.out.println("  [!] " + e.getMessage());
-        }
+    private void runScheduler() {
+        System.out.println(CYAN + "\n--- Scheduler Results (Earliest Deadline First) ---" + RESET);
+        Scheduler scheduler = new Scheduler(manager.getAllTasks(), dependencyGraph);
+        Schedule schedule = scheduler.generateSchedule(Schedule.ScheduleType.DEADLINE_AWARE);
+        
+        printGanttChart(schedule);
     }
 
-    /** Sub-menu for search operations. */
-    private void searchMenu() {
-        System.out.println("\n--- Search ---");
-        System.out.println("  a) By name keyword");
-        System.out.println("  b) By tag");
-        System.out.println("  c) By priority");
-        System.out.println("  d) Full-text search");
-        String sub = prompt("Choice: ");
-        TaskSearchEngine engine = new TaskSearchEngine(manager.getAllTasks());
-        List<Task> results;
-        switch (sub.toLowerCase()) {
-            case "a" -> results = engine.searchByName(prompt("Keyword: "));
-            case "b" -> results = engine.searchByTag(prompt("Tag: "));
-            case "c" -> results = engine.searchByPriority(choosePriority());
-            case "d" -> results = engine.fullTextSearch(prompt("Keyword: "));
-            default  -> { System.out.println("  [!] Invalid option."); return; }
-        }
-        if (results.isEmpty()) System.out.println("  No matching tasks.");
-        else printTaskTable(results);
-    }
-
-    /** Prints the analytics report. */
     private void showAnalytics() {
-        System.out.println(analytics.generateReport(manager.getAllTasks()));
+        AnalyticsEngine engine = new AnalyticsEngine(manager.getAllTasks());
+        System.out.println(BOLD + "\n--- Productivity Dashboard ---" + RESET);
+        System.out.println("Completion Velocity: " + String.format("%.2f", engine.calculateVelocity()) + " tasks/day");
+        System.out.println(engine.generateASCIIChart(engine.dailyCreationTrend()));
     }
 
-    // -----------------------------------------------------------------------
-    // Persistence
-    // -----------------------------------------------------------------------
-
-    private void saveToDisk() {
+    private void exportMenu() {
+        System.out.println("  1) PDF Report  2) Markdown Docs  3) CSV Spreadsheet");
+        String choice = prompt("Select Format: ");
         try {
-            storage.saveTasks(manager.getAllTasks());
-            System.out.println("  [✓] Tasks saved to " + DATA_FILE);
+            switch (choice) {
+                case "1" -> persistence.exportToPdf(manager.getAllTasks(), "report.pdf");
+                case "2" -> persistence.exportToMarkdown(manager.getAllTasks(), "docs.md");
+                case "3" -> persistence.saveTasks(manager.getAllTasks(), "data.csv");
+                default -> System.out.println("Invalid format.");
+            }
+            System.out.println(GREEN + "  Done!" + RESET);
         } catch (IOException e) {
-            System.out.println("  [!] Failed to save: " + e.getMessage());
-        }
-    }
-
-    private void loadFromDisk() {
-        try {
-            List<Task> loaded = storage.loadTasks();
-            loaded.forEach(manager::addTask);
-            System.out.println("  Loaded " + loaded.size() + " task(s) from disk.");
-        } catch (IOException e) {
-            System.out.println("  [!] Could not load existing tasks: " + e.getMessage());
+            System.out.println(RED + "Export failed: " + e.getMessage() + RESET);
         }
     }
 
     // -----------------------------------------------------------------------
-    // Helpers
+    // UI Helpers & Visualizations
     // -----------------------------------------------------------------------
 
     private void printBanner() {
-        System.out.println("===========================================");
-        System.out.println("       Smart Task Manager v1.0            ");
-        System.out.println("===========================================");
+        System.out.println(BLUE + BOLD);
+        System.out.println("  ╔═══════════════════════════════════════╗");
+        System.out.println("  ║       SMART TASK MANAGER PRO v2.0     ║");
+        System.out.println("  ╚═══════════════════════════════════════╝" + RESET);
     }
 
     private void printMenu() {
-        System.out.println("\n--- Main Menu ---");
-        System.out.println("  1. Create task");
-        System.out.println("  2. List all tasks");
-        System.out.println("  3. View task detail");
-        System.out.println("  4. Start task");
-        System.out.println("  5. Complete task");
-        System.out.println("  6. Delete task");
-        System.out.println("  7. Search");
-        System.out.println("  8. Analytics report");
-        System.out.println("  9. Save to disk");
-        System.out.println("  0. Exit");
-        System.out.print("Choice: ");
+        System.out.println("\n" + BOLD + "[1]" + RESET + " Add Task        " + BOLD + "[2]" + RESET + " View Tasks      " + BOLD + "[3]" + RESET + " Dependencies");
+        System.out.println(BOLD + "[4]" + RESET + " Execution Plan  " + BOLD + "[5]" + RESET + " Search          " + BOLD + "[6]" + RESET + " Run Scheduler");
+        System.out.println(BOLD + "[7]" + RESET + " Analytics       " + BOLD + "[8]" + RESET + " Export          " + BOLD + "[0]" + RESET + " Save & Exit");
+        System.out.print(BLUE + "\nChoice> " + RESET);
     }
 
     private void printTaskTable(List<Task> tasks) {
-        System.out.printf("%-36s %-25s %-8s %-12s %-18s%n",
-                "ID", "Name", "Priority", "Status", "Deadline");
-        System.out.println("-".repeat(105));
+        System.out.println("\n" + BOLD + String.format("%-30s | %-10s | %-12s | %-15s", "Task Name", "Priority", "Status", "Deadline") + RESET);
+        System.out.println("-".repeat(75));
         for (Task t : tasks) {
-            System.out.printf("%-36s %-25s %-8s %-12s %-18s%n",
-                    t.getId(),
-                    truncate(t.getName(), 24),
-                    t.getPriority().getDisplayName(),
-                    t.getStatus().getDisplayName(),
+            String color = t.getDeadline() != null && t.getDeadline().isBefore(LocalDateTime.now()) && t.getStatus() != Status.COMPLETED ? RED : RESET;
+            System.out.printf("%s%-30s | %-10s | %-12s | %-15s%n",
+                    color, truncate(t.getName(), 29), t.getPriority(), t.getStatus(),
                     t.getDeadline() != null ? t.getDeadline().format(DT_FMT) : "—");
         }
+        System.out.print(RESET);
     }
 
-    private String truncate(String s, int max) {
-        return s.length() <= max ? s : s.substring(0, max - 1) + "…";
-    }
-
-    private String prompt(String message) {
-        System.out.print("  " + message);
-        return scanner.nextLine().trim();
-    }
-
-    private int promptInt(String message) {
-        while (true) {
-            try {
-                return Integer.parseInt(prompt(message));
-            } catch (NumberFormatException e) {
-                System.out.println("  [!] Please enter a valid integer.");
-            }
+    private void printGanttChart(Schedule schedule) {
+        System.out.println("\n" + BOLD + "Visual Timeline (Hours):" + RESET);
+        long maxHours = schedule.getMetrics().totalDurationHours();
+        for (Task t : schedule.getTaskOrder()) {
+            Schedule.TaskTimeline tl = schedule.getTimelines().get(t);
+            long start = java.time.Duration.between(LocalDateTime.now(), tl.start()).toHours();
+            if (start < 0) start = 0;
+            long dur = t.getEstimatedHours();
+            
+            System.out.printf("%-15s | %s%s%s%n", 
+                truncate(t.getName(), 14), 
+                " ".repeat((int)start), 
+                GREEN + "█".repeat((int)dur) + RESET,
+                " ".repeat(Math.max(0, (int)(maxHours - start - dur))));
         }
     }
 
-    private UUID promptUUID(String message) {
+    private void runHeadless() {
+        loadData();
+        Scheduler s = new Scheduler(manager.getAllTasks(), dependencyGraph);
+        System.out.println("Automated Schedule Generated: " + s.estimateCompletionDate());
+        saveData();
+    }
+
+    // -----------------------------------------------------------------------
+    // Core Logic Glue
+    // -----------------------------------------------------------------------
+
+    private void loadData() {
         try {
-            return UUID.fromString(prompt(message));
-        } catch (IllegalArgumentException e) {
-            System.out.println("  [!] Invalid UUID format.");
-            return null;
+            List<Task> loaded = persistence.loadTasks(DATA_FILE);
+            loaded.forEach(t -> {
+                manager.addTask(t);
+                dependencyGraph.addTask(t);
+                searchService.indexTask(t);
+            });
+            persistence.startAutoSave(manager.getAllTasks(), DATA_FILE, 5);
+        } catch (Exception e) {
+            System.out.println(YELLOW + "  [!] Initializing fresh database." + RESET);
         }
     }
 
+    private void saveData() {
+        try {
+            persistence.saveTasks(manager.getAllTasks(), DATA_FILE);
+            persistence.stopAutoSave();
+            System.out.println(GREEN + "  Data persistent. Goodbye!" + RESET);
+        } catch (IOException e) {
+            System.out.println(RED + "  Critical Error: Could not save data!" + RESET);
+        }
+    }
+
+    private String prompt(String m) { System.out.print("  " + m); return scanner.nextLine().trim(); }
+    private int promptInt(String m) { 
+        try { return Integer.parseInt(prompt(m)); } catch (Exception e) { return 0; }
+    }
+    private UUID promptUUID(String m) { 
+        try { return UUID.fromString(prompt(m)); } catch (Exception e) { return null; }
+    }
     private Priority choosePriority() {
-        System.out.println("  Priority — 1) HIGH  2) MEDIUM  3) LOW");
-        String p = prompt("Choice [default=MEDIUM]: ");
-        return switch (p) {
-            case "1" -> Priority.HIGH;
-            case "3" -> Priority.LOW;
-            default  -> Priority.MEDIUM;
-        };
+        System.out.println("  1) High  2) Medium  3) Low");
+        String p = prompt("Selection: ");
+        return switch(p) { case "1" -> Priority.HIGH; case "3" -> Priority.LOW; default -> Priority.MEDIUM; };
     }
-
     private LocalDateTime chooseDeadline() {
-        String input = prompt("Deadline (yyyy-MM-dd HH:mm, or blank for none): ");
-        if (input.isEmpty()) return null;
-        try {
-            return LocalDateTime.parse(input, DT_FMT);
-        } catch (DateTimeParseException e) {
-            System.out.println("  [!] Invalid date format — deadline skipped.");
-            return null;
-        }
+        String d = prompt("Deadline (yyyy-MM-dd HH:mm or blank): ");
+        try { return d.isEmpty() ? null : LocalDateTime.parse(d, DT_FMT); } catch (Exception e) { return null; }
     }
+    private String truncate(String s, int n) { return s.length() > n ? s.substring(0, n-1) + "…" : s; }
 }
