@@ -1,0 +1,119 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< com.taskmanager:smart-task-manager >-----------------
+[INFO] Building Smart Task Manager 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ smart-task-manager ---
+[INFO] skip non existing resourceDirectory C:\Users\73ank\Desktop\dsaproject\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ smart-task-manager ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ smart-task-manager ---
+[INFO] skip non existing resourceDirectory C:\Users\73ank\Desktop\dsaproject\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ smart-task-manager ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.1.2:test (default-test) @ smart-task-manager ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.taskmanager.AnalyticsEngineTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.121 s -- in com.taskmanager.AnalyticsEngineTest
+[INFO] Running com.taskmanager.DependencyGraphTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in com.taskmanager.DependencyGraphTest
+[INFO] Running com.taskmanager.FilePersistenceTest
+[ERROR] Tests run: 5, Failures: 0, Errors: 2, Skipped: 0, Time elapsed: 0.571 s <<< FAILURE! -- in com.taskmanager.FilePersistenceTest
+[ERROR] com.taskmanager.FilePersistenceTest.backupTest -- Time elapsed: 0.229 s <<< ERROR!
+java.nio.channels.ClosedChannelException
+	at java.base/sun.nio.ch.FileLockImpl.release(FileLockImpl.java:58)
+	at java.base/java.nio.channels.FileLock.close(FileLock.java:336)
+	at com.taskmanager.storage.FilePersistence.saveTasks(FilePersistence.java:62)
+	at com.taskmanager.FilePersistenceTest.backupTest(FilePersistenceTest.java:57)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+
+[ERROR] com.taskmanager.FilePersistenceTest.saveLoadJsonTest -- Time elapsed: 0.006 s <<< ERROR!
+java.nio.channels.ClosedChannelException
+	at java.base/sun.nio.ch.FileLockImpl.release(FileLockImpl.java:58)
+	at java.base/java.nio.channels.FileLock.close(FileLock.java:336)
+	at com.taskmanager.storage.FilePersistence.saveTasks(FilePersistence.java:62)
+	at com.taskmanager.FilePersistenceTest.saveLoadJsonTest(FilePersistenceTest.java:46)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+
+[INFO] Running com.taskmanager.PriorityQueueManagerTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in com.taskmanager.PriorityQueueManagerTest
+[INFO] Running com.taskmanager.SchedulerTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in com.taskmanager.SchedulerTest
+[INFO] Running com.taskmanager.SearchPerformanceTest
+Fuzzy search (dist=1) for 'datbase' took 1.1971 ms.
+Search for 'searchable' returned 5000 matches in 9.7242 ms.
+Approximate memory usage for 10,000 indexed tasks: 2 MB.
+Inserted 10,000 tasks in 792 ms.
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.457 s -- in com.taskmanager.SearchPerformanceTest
+[INFO] Running com.taskmanager.TagIndexTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.taskmanager.TagIndexTest
+[INFO] Running com.taskmanager.TaskManagerTest
+[INFO] Running com.taskmanager.TaskManagerTest$RemoveTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.taskmanager.TaskManagerTest$RemoveTests
+[INFO] Running com.taskmanager.TaskManagerTest$FilterTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.taskmanager.TaskManagerTest$FilterTests
+[INFO] Running com.taskmanager.TaskManagerTest$StatusTransitionTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.taskmanager.TaskManagerTest$StatusTransitionTests
+[INFO] Running com.taskmanager.TaskManagerTest$RetrievalTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.taskmanager.TaskManagerTest$RetrievalTests
+[INFO] Running com.taskmanager.TaskManagerTest$AddTaskTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.taskmanager.TaskManagerTest$AddTaskTests
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.043 s -- in com.taskmanager.TaskManagerTest
+[INFO] Running com.taskmanager.TaskSearchEngineTest
+[INFO] Running com.taskmanager.TaskSearchEngineTest$ByTagTests
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.taskmanager.TaskSearchEngineTest$ByTagTests
+[INFO] Running com.taskmanager.TaskSearchEngineTest$ByNameTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.taskmanager.TaskSearchEngineTest$ByNameTests
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in com.taskmanager.TaskSearchEngineTest
+[INFO] Running com.taskmanager.TaskTest
+[INFO] Running com.taskmanager.TaskTest$ComparableTests
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.taskmanager.TaskTest$ComparableTests
+[INFO] Running com.taskmanager.TaskTest$EqualityTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.taskmanager.TaskTest$EqualityTests
+[INFO] Running com.taskmanager.TaskTest$SetterValidationTests
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.taskmanager.TaskTest$SetterValidationTests
+[INFO] Running com.taskmanager.TaskTest$BuilderTests
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.taskmanager.TaskTest$BuilderTests
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.088 s -- in com.taskmanager.TaskTest
+[INFO] Running com.taskmanager.TrieTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.taskmanager.TrieTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   FilePersistenceTest.backupTest:57 ╗ ClosedChannel
+[ERROR]   FilePersistenceTest.saveLoadJsonTest:46 ╗ ClosedChannel
+[INFO] 
+[ERROR] Tests run: 112, Failures: 0, Errors: 2, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.246 s
+[INFO] Finished at: 2026-03-25T00:55:02+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.1.2:test (default-test) on project smart-task-manager: 
+[ERROR] 
+[ERROR] Please refer to C:\Users\73ank\Desktop\dsaproject\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

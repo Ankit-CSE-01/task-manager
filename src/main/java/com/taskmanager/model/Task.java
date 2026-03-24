@@ -7,6 +7,10 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
+
 /**
  * Immutable domain object representing a task in the Smart Task Manager.
  *
@@ -34,6 +38,7 @@ import java.util.UUID;
  * @see Status
  * @see Builder
  */
+@JsonDeserialize(builder = Task.Builder.class)
 public class Task implements Comparable<Task> {
 
     // -----------------------------------------------------------------------
@@ -463,10 +468,11 @@ public class Task implements Comparable<Task> {
      *         .build();
      * }</pre>
      */
+    @JsonPOJOBuilder(withPrefix = "")
     public static final class Builder {
 
-        // Required
-        private final String name;
+        // Required (non-final for Jackson compatibility)
+        private String name;
 
         // Optional with defaults
         private UUID id                  = UUID.randomUUID();
@@ -481,6 +487,12 @@ public class Task implements Comparable<Task> {
         private LocalDateTime completedAt = null;
 
         /**
+         * No-args constructor for Jackson deserialization.
+         */
+        public Builder() {
+        }
+
+        /**
          * Creates a new {@code Builder} with the required task name.
          *
          * @param name the task name; must not be null or blank
@@ -491,6 +503,17 @@ public class Task implements Comparable<Task> {
                 throw new IllegalArgumentException("Task name must not be null or blank.");
             }
             this.name = name.trim();
+        }
+
+        /**
+         * Sets the task name. Required for Jackson.
+         * 
+         * @param name the name
+         * @return this builder
+         */
+        public Builder name(String name) {
+            this.name = name;
+            return this;
         }
 
         /**
@@ -640,6 +663,9 @@ public class Task implements Comparable<Task> {
          * @return a new, validated {@link Task}
          */
         public Task build() {
+            if (name == null || name.isBlank()) {
+                throw new IllegalStateException("Task name must be set before building.");
+            }
             return new Task(this);
         }
     }
