@@ -1,7 +1,7 @@
 package com.taskmanager.core;
 
 import com.taskmanager.model.Task;
-import com.taskmanager.model.Priority;
+
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -13,7 +13,7 @@ public class Scheduler {
 
     private final List<Task> tasks;
     private final DependencyGraph dependencyGraph;
-    private final PriorityQueueManager priorityQueueManager;
+
 
     /**
      * Constructs a scheduler for a specific set of tasks.
@@ -24,7 +24,7 @@ public class Scheduler {
     public Scheduler(List<Task> tasks, DependencyGraph dependencyGraph) {
         this.tasks = new ArrayList<>(tasks);
         this.dependencyGraph = dependencyGraph;
-        this.priorityQueueManager = new PriorityQueueManager();
+
     }
 
     /**
@@ -137,7 +137,7 @@ public class Scheduler {
             ef.put(t, maxPredecessorEf + t.getEstimatedHours());
         }
 
-        int projectDuration = ef.values().stream().max(Integer::compare).orElse(0);
+        int projectDuration = ef.values().stream().mapToInt(Integer::intValue).max().orElse(0);
 
         // Backward Pass: Latest Start/Finish
         List<Task> reverseOrder = new ArrayList<>(executionOrder);
@@ -191,7 +191,7 @@ public class Scheduler {
             finishingTimes.add(end);
         }
 
-        int totalHours = finishingTimes.stream().max(Integer::compare).orElse(currentTime);
+        int totalHours = finishingTimes.stream().mapToInt(Integer::intValue).max().orElse(currentTime);
         return new Schedule(sorted, timelines, new HashMap<>(), 
                            new Schedule.ScheduleMetrics(totalHours, 0.8, 1.0));
     }
@@ -201,7 +201,7 @@ public class Scheduler {
     // -----------------------------------------------------------------------
 
     public List<Task> getCriticalPath() {
-        Schedule schedule = generateCPMSchedule();
+        generateCPMSchedule();
         // Critical path has zero slack (ES == LS)
         // For simplicity in this implementation, we re-run logic or filter from durations
         // Slack = LS - ES

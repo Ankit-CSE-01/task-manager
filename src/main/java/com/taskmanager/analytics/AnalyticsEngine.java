@@ -7,7 +7,6 @@ import com.taskmanager.model.Task;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -172,7 +171,7 @@ public class AnalyticsEngine {
      */
     public String generateASCIIChart(Map<LocalDate, Long> data) {
         if (data.isEmpty()) return "No data for chart.";
-        long max = data.values().stream().max(Long::compare).orElse(1L);
+        long max = data.values().stream().mapToLong(Long::longValue).max().orElse(1L);
         StringBuilder chart = new StringBuilder("\n--- Activity Chart ---\n");
         data.forEach((date, val) -> {
             int bars = (int) ((val * 30) / max);

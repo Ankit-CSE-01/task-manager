@@ -1,6 +1,6 @@
 package com.taskmanager.storage;
 
-import com.fasterxml.jackson.core.util.DefaultPrettyPrinter;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -51,6 +51,14 @@ public class FilePersistence {
      */
     public void saveTasks(List<Task> tasks, String filename) throws IOException {
         File file = new File(filename);
+        File parent = file.getParentFile();
+        if (parent != null && !parent.exists()) {
+            if (!parent.mkdirs()) throw new IOException("Could not create directories: " + parent);
+        }
+        if (parent != null && parent.exists() && !parent.canWrite()) {
+            throw new IOException("No write permission for directory: " + parent);
+        }
+
         try (FileOutputStream fos = new FileOutputStream(file);
              FileChannel channel = fos.getChannel();
              FileLock lock = channel.lock()) {
@@ -142,6 +150,12 @@ public class FilePersistence {
      * Exports task data to a PDF report using Apache PDFBox.
      */
     public void exportToPdf(List<Task> tasks, String filename) throws IOException {
+        File file = new File(filename);
+        File parent = file.getParentFile();
+        if (parent != null && !parent.exists()) {
+            if (!parent.mkdirs()) throw new IOException("Could not create directories: " + parent);
+        }
+        
         try (PDDocument document = new PDDocument()) {
             PDPage page = new PDPage();
             document.addPage(page);
@@ -170,7 +184,13 @@ public class FilePersistence {
      * Exports task data for documentation in Markdown format.
      */
     public void exportToMarkdown(List<Task> tasks, String filename) throws IOException {
-        try (PrintWriter writer = new PrintWriter(new FileWriter(filename))) {
+        File file = new File(filename);
+        File parent = file.getParentFile();
+        if (parent != null && !parent.exists()) {
+            if (!parent.mkdirs()) throw new IOException("Could not create directories: " + parent);
+        }
+
+        try (PrintWriter writer = new PrintWriter(new FileWriter(file))) {
             writer.println("# Project Task List");
             writer.println("*Generated on: " + LocalDateTime.now() + "*\n");
             writer.println("| ID | Task Name | Priority | Status | Due Date |");

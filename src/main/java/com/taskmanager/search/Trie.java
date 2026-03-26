@@ -158,7 +158,7 @@ public class Trie {
     private void findAllTasksWithFrequency(TrieNode node, Map<Task, Integer> freqMap) {
         if (node.isEndOfWord()) {
             for (Task t : node.getTasks()) {
-                freqMap.merge(t, node.getFrequency(), Integer::sum);
+                freqMap.merge(t, node.getFrequency(), (a, b) -> a + b);
             }
         }
         for (TrieNode child : node.getChildren().values()) {

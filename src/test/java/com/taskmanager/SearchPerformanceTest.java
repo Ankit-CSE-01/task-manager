@@ -1,6 +1,6 @@
 package com.taskmanager;
 
-import com.taskmanager.model.Priority;
+
 import com.taskmanager.model.Task;
 import com.taskmanager.search.SearchService;
 import org.junit.jupiter.api.*;
